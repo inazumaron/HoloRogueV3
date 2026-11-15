@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="PerkOfferSettings" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/perk_offer_settings.gd" id="1_settings"]
+[ext_resource type="Script" path="res://scripts/data/perk_data.gd" id="2_perk"]
+[ext_resource type="Resource" path="res://data/perks/generic_vitality.tres" id="3_g1"]
+[ext_resource type="Resource" path="res://data/perks/generic_swiftness.tres" id="4_g2"]
+[ext_resource type="Resource" path="res://data/perks/generic_sharpen.tres" id="5_g3"]
+
+[resource]
+script = ExtResource("1_settings")
+options_per_offer = 3
+unseen_weight = 1.0
+levelled_weight = 2.0
+generic_weight = 0.05
+shown_weight_factor = 0.4
+free_rerolls_per_level = 1
+reroll_base_cost = 5
+reroll_cost_increase = 5
+generic_perks = Array[ExtResource("2_perk")]([ExtResource("3_g1"), ExtResource("4_g2"), ExtResource("5_g3")])

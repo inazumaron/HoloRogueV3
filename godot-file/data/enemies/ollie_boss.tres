@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="OllieBossData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ollie_boss_data.gd" id="1_boss"]
+[ext_resource type="Script" path="res://scripts/actors/boss_ollie.gd" id="2_behavior"]
+[ext_resource type="Script" path="res://scripts/data/sprite_sheet_data.gd" id="3_sheet"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/c_ollie_sprite.png" id="4_tex"]
+[ext_resource type="Resource" path="res://data/sheets/character_layout.tres" id="5_layout"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/c_noel_mace.png" id="6_weapon"]
+
+[sub_resource type="Resource" id="sheet"]
+script = ExtResource("3_sheet")
+texture = ExtResource("4_tex")
+layout = ExtResource("5_layout")
+
+[resource]
+script = ExtResource("1_boss")
+display_name = "Kureiji Ollie"
+behavior_script = ExtResource("2_behavior")
+tier = 0
+difficulty_rating = 10.0
+sheet = SubResource("sheet")
+sprite_scale = 1.25
+collision_radius = 14.0
+max_hp = 500.0
+move_speed = 80.0
+attack_damage = 0.0
+attack_range = 40.0
+attack_windup = 0.0
+attack_cooldown = 0.0
+exp_value = 0.0
+hurt_stun_time = 0.0
+knockback_resist = 1.0
+hurt_shake_strength = 2.0
+hurt_shake_time = 0.12
+weapon_texture = ExtResource("6_weapon")
+weapon_scale = 0.8
+weapon_grip_point = Vector2(29, 86)
+weapon_hold_offset = Vector2(0, -12)
+chase_time_min = 1.0
+chase_time_max = 2.5
+leap_chance = 0.6
+swing_radius = 130.0
+swing_telegraph_time = 0.9
+swing_damage = 20.0
+leap_radius = 100.0
+leap_telegraph_time = 1.1
+leap_air_time = 0.35
+leap_max_distance = 420.0
+leap_damage = 25.0
+recover_time = 0.8

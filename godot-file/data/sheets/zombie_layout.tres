@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="SheetLayout" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/sheet_layout.gd" id="1_layout"]
+[ext_resource type="Script" path="res://scripts/data/sheet_animation.gd" id="2_anim"]
+
+[sub_resource type="Resource" id="idle"]
+script = ExtResource("2_anim")
+anim_name = &"idle"
+row = 0
+first_frame = 0
+frame_count = 4
+fps = 6.0
+
+[sub_resource type="Resource" id="move"]
+script = ExtResource("2_anim")
+anim_name = &"move"
+row = 1
+first_frame = 0
+frame_count = 6
+fps = 8.0
+
+[sub_resource type="Resource" id="hurt"]
+script = ExtResource("2_anim")
+anim_name = &"hurt"
+row = 2
+first_frame = 0
+frame_count = 3
+fps = 16.0
+loop = false
+
+[sub_resource type="Resource" id="attack"]
+script = ExtResource("2_anim")
+anim_name = &"attack"
+row = 3
+first_frame = 0
+frame_count = 4
+fps = 9.0
+loop = false
+
+[sub_resource type="Resource" id="spawn"]
+script = ExtResource("2_anim")
+anim_name = &"spawn"
+row = 4
+first_frame = 0
+frame_count = 6
+fps = 8.0
+loop = false
+
+[resource]
+script = ExtResource("1_layout")
+frame_size = Vector2i(32, 32)
+animations = Array[ExtResource("2_anim")]([SubResource("idle"), SubResource("move"), SubResource("hurt"), SubResource("attack"), SubResource("spawn")])
+draw_offset = Vector2(0, -13)

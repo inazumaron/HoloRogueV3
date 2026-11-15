@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="PerkData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/perk_data.gd" id="1_perk"]
+[ext_resource type="Script" path="res://scripts/data/perk_level.gd" id="2_level"]
+[ext_resource type="Script" path="res://scripts/data/stat_modifier.gd" id="3_mod"]
+
+[sub_resource type="Resource" id="mod1"]
+script = ExtResource("3_mod")
+stat_name = &"damage"
+percent = 0.15
+
+[sub_resource type="Resource" id="mod2"]
+script = ExtResource("3_mod")
+stat_name = &"damage"
+percent = 0.15
+
+[sub_resource type="Resource" id="mod3"]
+script = ExtResource("3_mod")
+stat_name = &"damage"
+percent = 0.25
+
+[sub_resource type="Resource" id="level1"]
+script = ExtResource("2_level")
+description = "+15% damage. (placeholder)"
+modifiers = Array[ExtResource("3_mod")]([SubResource("mod1")])
+
+[sub_resource type="Resource" id="level2"]
+script = ExtResource("2_level")
+description = "+15% damage. (placeholder)"
+modifiers = Array[ExtResource("3_mod")]([SubResource("mod2")])
+
+[sub_resource type="Resource" id="level3"]
+script = ExtResource("2_level")
+description = "+25% damage. (placeholder)"
+modifiers = Array[ExtResource("3_mod")]([SubResource("mod3")])
+
+[resource]
+script = ExtResource("1_perk")
+id = &"calli_reaper_edge"
+display_name = "Reaper's Edge"
+levels = Array[ExtResource("2_level")]([SubResource("level1"), SubResource("level2"), SubResource("level3")])

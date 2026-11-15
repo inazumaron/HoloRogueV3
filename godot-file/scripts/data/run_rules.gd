@@ -1,0 +1,30 @@
+class_name RunRules
+extends Resource
+## Run-wide numbers: map size, exp curve, rewards, tier blending.
+
+@export_group("Map")
+@export var room_count := 6
+@export var room_size_tiles := Vector2i(18, 10)
+@export var door_width_tiles := 2
+## Enemies never spawn closer than this to the player.
+@export var min_spawn_distance := 220.0
+## Obstacles keep this many pixels clear around doors and the room center.
+@export var obstacle_clearance := 96.0
+## Seconds after entering a room before its doors react to the player.
+@export var door_arm_time := 0.2
+
+@export_group("Progression")
+@export var exp_base := 40.0
+@export var exp_growth := 1.2
+@export var coins_per_room_min := 3
+@export var coins_per_room_max := 6
+
+@export_group("Enemy tiers")
+## One entry per level number (index 0 = level 1). x = early, y = mid, z = late weight.
+@export var tier_weights_by_level: Array[Vector3] = []
+
+
+func getTierWeights(level_number: int) -> Vector3:
+	if tier_weights_by_level.is_empty():
+		return Vector3(1, 0, 0)
+	return tier_weights_by_level[clampi(level_number - 1, 0, tier_weights_by_level.size() - 1)]

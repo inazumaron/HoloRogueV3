@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/character_data.gd" id="1_char"]
+[ext_resource type="Script" path="res://scripts/data/sprite_sheet_data.gd" id="2_sheet"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/c_calli_sprite.png" id="3_tex"]
+[ext_resource type="Resource" path="res://data/sheets/character_layout.tres" id="4_layout"]
+[ext_resource type="Resource" path="res://data/weapons/calli_scythe.tres" id="5_weapon"]
+[ext_resource type="Script" path="res://scripts/data/perk_data.gd" id="6_perk"]
+[ext_resource type="Resource" path="res://data/perks/calli_reaper_edge.tres" id="7_p1"]
+[ext_resource type="Resource" path="res://data/perks/calli_wide_arc.tres" id="8_p2"]
+[ext_resource type="Resource" path="res://data/perks/calli_tempo.tres" id="9_p3"]
+[ext_resource type="Resource" path="res://data/perks/calli_grave_resolve.tres" id="10_p4"]
+
+[sub_resource type="Resource" id="sheet"]
+script = ExtResource("2_sheet")
+texture = ExtResource("3_tex")
+layout = ExtResource("4_layout")
+
+[resource]
+script = ExtResource("1_char")
+display_name = "Calliope Mori"
+tags = Array[StringName]([&"myth"])
+terrains = Array[StringName]([&"graveyard"])
+sheet = SubResource("sheet")
+weapon = ExtResource("5_weapon")
+max_hp = 100.0
+move_speed = 190.0
+collision_radius = 12.0
+hurt_invuln_time = 0.6
+hurt_anim_time = 0.3
+hurt_shake_strength = 3.0
+hurt_shake_time = 0.2
+main_perks = Array[ExtResource("6_perk")]([ExtResource("7_p1"), ExtResource("8_p2"), ExtResource("9_p3"), ExtResource("10_p4")])
