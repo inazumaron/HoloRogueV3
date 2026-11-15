@@ -2,8 +2,17 @@ class_name TerrainData
 extends Resource
 ## Authored terrain: tiles, obstacles, enemies and boss.
 
+## Matches CharacterData.terrains entries (a character's first terrain is their home).
 @export var id: StringName
 @export var display_name := ""
+
+@export_group("Level select card")
+@export var card_texture: Texture2D
+@export var card_region := Rect2()
+## Earliest grid row (1 = first level) this terrain's card can appear in.
+@export var min_row := 1
+## How often this terrain's card is drawn compared to the others.
+@export var card_weight := 1.0
 
 @export_group("Tiles")
 @export var tileset_texture: Texture2D

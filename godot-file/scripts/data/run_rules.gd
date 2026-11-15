@@ -2,6 +2,15 @@ class_name RunRules
 extends Resource
 ## Run-wide numbers: map size, exp curve, rewards, tier blending.
 
+@export_group("Level select grid")
+## Levels per run. The last row is always the character's home terrain.
+@export var grid_rows := 10
+## Different cards per row. Columns wrap around, so the grid has no side edges; from a card
+## you can move to the 3 nearest cards of the next row.
+@export var grid_columns := 7
+## Terrains that can appear on the grid.
+@export var terrains: Array[TerrainData] = []
+
 @export_group("Map")
 @export var room_count := 6
 @export var room_size_tiles := Vector2i(18, 10)

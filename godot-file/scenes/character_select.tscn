@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://scripts/data/character_data.gd" id="2_char_script"]
 [ext_resource type="Resource" path="res://data/characters/calli.tres" id="3_calli"]
 [ext_resource type="Resource" path="res://data/characters/flare.tres" id="4_flare"]
-[ext_resource type="PackedScene" path="res://scenes/main.tscn" id="5_game"]
+[ext_resource type="PackedScene" path="res://scenes/run.tscn" id="5_run"]
 [ext_resource type="Resource" path="res://data/characters/pekora.tres" id="6_pekora"]
 [ext_resource type="Resource" path="res://data/characters/marine.tres" id="7_marine"]
 [ext_resource type="Resource" path="res://data/characters/noel.tres" id="8_noel"]
@@ -18,4 +18,4 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_select")
 characters = Array[ExtResource("2_char_script")]([ExtResource("3_calli"), ExtResource("4_flare"), ExtResource("6_pekora"), ExtResource("7_marine"), ExtResource("8_noel")])
-game_scene = ExtResource("5_game")
+run_scene = ExtResource("5_run")

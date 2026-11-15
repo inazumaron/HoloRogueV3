@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="4_enemy"]
 [ext_resource type="Resource" path="res://data/enemies/zombie.tres" id="5_zombie"]
 [ext_resource type="Resource" path="res://data/enemies/ollie_boss.tres" id="6_boss"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/levelCards.png" id="7_cards"]
 
 [sub_resource type="Resource" id="obs_1_grave"]
 script = ExtResource("2_obstacle")
@@ -113,6 +114,10 @@ weight = 0.5
 script = ExtResource("1_terrain")
 id = &"graveyard"
 display_name = "Graveyard"
+card_texture = ExtResource("7_cards")
+card_region = Rect2(610, 10, 280, 380)
+min_row = 1
+card_weight = 1.0
 tileset_texture = ExtResource("3_tex")
 tile_size = 64
 floor_tiles = Array[Vector2i]([Vector2i(6, 0), Vector2i(7, 0)])

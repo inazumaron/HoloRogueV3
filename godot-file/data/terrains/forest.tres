@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="TerrainData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/terrain_data.gd" id="1_terrain"]
+[ext_resource type="Script" path="res://scripts/data/obstacle_data.gd" id="2_obstacle"]
+[ext_resource type="Texture2D" path="res://Assets/Tilesets/w_forest_ts.png" id="3_tex"]
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="4_enemy"]
+[ext_resource type="Resource" path="res://data/enemies/zombie.tres" id="5_zombie"]
+[ext_resource type="Resource" path="res://data/enemies/ollie_boss.tres" id="6_boss"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/levelCards.png" id="7_cards"]
+
+[sub_resource type="Resource" id="obs_1"]
+script = ExtResource("2_obstacle")
+texture = ExtResource("3_tex")
+region = Rect2(0, 320, 127, 191)
+weight = 1.0
+
+[sub_resource type="Resource" id="obs_2"]
+script = ExtResource("2_obstacle")
+texture = ExtResource("3_tex")
+region = Rect2(129, 323, 125, 187)
+weight = 1.0
+
+[sub_resource type="Resource" id="obs_3"]
+script = ExtResource("2_obstacle")
+texture = ExtResource("3_tex")
+region = Rect2(256, 322, 127, 187)
+weight = 1.0
+
+[resource]
+script = ExtResource("1_terrain")
+id = &"forest"
+display_name = "Forest"
+card_texture = ExtResource("7_cards")
+card_region = Rect2(310, 10, 280, 380)
+min_row = 1
+card_weight = 1.0
+tileset_texture = ExtResource("3_tex")
+tile_size = 64
+floor_tiles = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0)])
+wall_face_tiles = Array[Vector2i]([Vector2i(4, 0), Vector2i(5, 0)])
+wall_top_tile = Vector2i(0, 1)
+door_closed_color = Color(0.16, 0.2, 0.1, 1)
+obstacles = Array[ExtResource("2_obstacle")]([SubResource("obs_1"), SubResource("obs_2"), SubResource("obs_3")])
+obstacles_per_room_min = 0
+obstacles_per_room_max = 2
+enemy_roster = Array[ExtResource("4_enemy")]([ExtResource("5_zombie")])
+enemies_per_room_min = 10
+enemies_per_room_max = 16
+boss = ExtResource("6_boss")

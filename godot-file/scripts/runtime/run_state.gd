@@ -14,6 +14,7 @@ var level := 1
 var exp_points := 0.0
 var coins := 0
 var level_number := 1  # map level within the run, 1 to 10
+var grid: LevelGrid  # null when a level is played on its own (main.tscn)
 var perk_levels: Dictionary = {}  # perk id (StringName) -> levels taken
 var pending_level_ups := 0
 var rerolls_this_level := 0

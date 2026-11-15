@@ -1,9 +1,9 @@
 class_name CharacterSelect
 extends Control
-## Start screen: pick a character, then the level starts with them.
+## Start screen: pick a character, then a run starts with them (level select grid first).
 
 @export var characters: Array[CharacterData] = []
-@export var game_scene: PackedScene
+@export var run_scene: PackedScene
 
 var buttons: Array[Button] = []
 
@@ -63,4 +63,4 @@ func _portraitFor(character: CharacterData) -> Texture2D:
 func _onPicked(character: CharacterData) -> void:
 	for button in buttons:
 		button.disabled = true
-	Game.startRun.call_deferred(get_tree(), game_scene, character)
+	RunController.startNewRun.call_deferred(get_tree(), run_scene, character)

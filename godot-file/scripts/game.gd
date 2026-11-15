@@ -1,17 +1,23 @@
 class_name Game
 extends Node2D
-## Runs one level: builds the map, moves the player between rooms, handles exp, level-ups and the
-## win/lose screen. Only the current room exists in the scene.
+## Runs one level: builds the map, moves the player between rooms, handles exp and level-ups.
+## Only the current room exists in the scene.
+## Inside a run, RunController sets `run` and listens for level_completed. Played on its own
+## (running main.tscn), it makes its own RunState and shows a "Level cleared" screen instead.
+
+## Boss beaten and its level-up taken.
+signal level_completed
 
 @export var character: CharacterData
 @export var terrain: TerrainData
 @export var rules: RunRules
 @export var perk_settings: PerkOfferSettings
-## Path, not a PackedScene, because character select already references this scene.
+## Paths, not PackedScenes, because those scenes already reference this one.
 @export_file("*.tscn") var character_select_scene := "res://scenes/character_select.tscn"
+@export_file("*.tscn") var run_scene := "res://scenes/run.tscn"
 
 var rng := RandomNumberGenerator.new()
-var run: RunState
+var run: RunState  # set by RunController before adding; created here when played on its own
 var map := LevelMap.new()
 var tile_set: TileSet
 var player: Player
@@ -22,12 +28,15 @@ var hud: Hud
 var level_up_menu: LevelUpMenu
 var end_screen: EndScreen
 var transitioning := false
-var game_over := false
+var game_over := false  # level won or player dead; stops doors and level-up popups
+var level_won := false
 
 
 func _ready() -> void:
 	rng.randomize()
-	run = RunState.new(character, rules)
+	if run == null:
+		run = RunState.new(character, rules)
+	run.rerolls_this_level = 0
 	map.generate(rules.room_count, rng)
 	tile_set = _buildTileSet()
 
@@ -42,6 +51,8 @@ func _ready() -> void:
 	hud = Hud.new()
 	add_child(hud)
 	hud.setup(run, map)
+	var total_levels := run.grid.rows if run.grid != null else 1
+	hud.setLevelInfo("Level %d/%d  -  %s" % [run.level_number, total_levels, terrain.display_name])
 
 	level_up_menu = LevelUpMenu.new()
 	add_child(level_up_menu)
@@ -50,25 +61,12 @@ func _ready() -> void:
 	end_screen = EndScreen.new()
 	add_child(end_screen)
 	end_screen.retry_pressed.connect(func() -> void:
-		Game.startRun.call_deferred(get_tree(), load(scene_file_path), character))
+		RunController.startNewRun.call_deferred(get_tree(), load(run_scene), character))
 	end_screen.character_select_pressed.connect(func() -> void:
 		get_tree().paused = false
 		get_tree().change_scene_to_file.call_deferred(character_select_scene))
 
 	_enterRoom(map.start_coord, Vector2i.ZERO)
-
-
-## Replaces the current scene with a fresh game using the chosen character.
-static func startRun(tree: SceneTree, game_scene: PackedScene, chosen: CharacterData) -> void:
-	tree.paused = false
-	var game: Game = game_scene.instantiate()
-	game.character = chosen
-	var old := tree.current_scene
-	if old != null:
-		tree.root.remove_child(old)
-		old.queue_free()
-	tree.root.add_child(game)
-	tree.current_scene = game
 
 
 func _enterRoom(coord: Vector2i, entry_side: Vector2i) -> void:
@@ -140,10 +138,22 @@ func _onRoomCleared(info: LevelMap.RoomInfo) -> void:
 			run.addCoins(rng.randi_range(rules.coins_per_room_min, rules.coins_per_room_max))
 		LevelMap.RoomKind.Boss:
 			game_over = true
-			# TODO: bosses grant a guaranteed level-up, then return to the level select grid.
 			await get_tree().create_timer(1.2).timeout
-			end_screen.showResult("Level cleared!", "%s defeated %s.  Lv %d, %d coins." % [
-				character.display_name, terrain.boss.display_name, run.level, run.coins])
+			if not player.isAlive():
+				return
+			if level_up_menu.visible:
+				await level_up_menu.finished
+			# Every boss grants a guaranteed level-up (game_design.md section 9).
+			run.addExp(run.expToNextLevel() - run.exp_points)
+			if run.pending_level_ups > 0:
+				level_up_menu.open(run, perk_settings, rng)
+				await level_up_menu.finished
+			level_won = true
+			if level_completed.get_connections().is_empty():
+				end_screen.showResult("Level cleared!", "%s defeated %s.  Lv %d, %d coins." % [
+					character.display_name, terrain.boss.display_name, run.level, run.coins])
+			else:
+				level_completed.emit()
 
 
 func _onPlayerDied() -> void:

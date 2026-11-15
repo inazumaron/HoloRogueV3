@@ -8,6 +8,7 @@ var hp_label: Label
 var exp_bar: ProgressBar
 var level_label: Label
 var coins_label: Label
+var stage_label: Label
 var minimap: Minimap
 var boss_box: VBoxContainer
 var boss_bar: ProgressBar
@@ -35,6 +36,9 @@ func setup(run_state: RunState, map: LevelMap) -> void:
 	coins_label = Label.new()
 	info_row.add_child(level_label)
 	info_row.add_child(coins_label)
+	stage_label = Label.new()
+	stage_label.add_theme_font_size_override(&"font_size", 12)
+	stats_box.add_child(stage_label)
 
 	var screen := get_viewport().get_visible_rect().size
 
@@ -62,6 +66,10 @@ func setup(run_state: RunState, map: LevelMap) -> void:
 	_onHpChanged(run.current_hp, run.getMaxHp())
 	_onExpChanged(run.exp_points, run.expToNextLevel(), run.level)
 	_onCoinsChanged(run.coins)
+
+
+func setLevelInfo(text: String) -> void:
+	stage_label.text = text
 
 
 func setCurrentRoom(coord: Vector2i) -> void:

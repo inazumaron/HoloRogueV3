@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="LevelSelectStyle" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/level_select_style.gd" id="1_style"]
+
+[resource]
+script = ExtResource("1_style")
+card_size = Vector2(1, 1.36)
+column_spacing = 1.2
+row_spacing = 1.6
+selected_lift = 0.12
+hover_lift = 0.06
+name_font_size = 48
+name_pixel_size = 0.004
+camera_pitch_degrees = 52.0
+camera_distance = 4.6
+camera_fov = 50.0
+focus_rows_ahead = 0.55
+scroll_rows_per_notch = 0.5
+camera_follow_speed = 6.0
+visible_columns_each_side = 5
+background_color = Color(0.07, 0.06, 0.05, 1)
+table_color = Color(0.33, 0.27, 0.2, 1)
+selected_color = Color(1, 1, 1, 1)
+opens_color = Color(0.35, 0.85, 1, 1)
+available_color = Color(0.55, 0.55, 0.6, 1)
+future_brightness = 0.65

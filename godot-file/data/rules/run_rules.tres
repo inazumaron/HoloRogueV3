@@ -1,9 +1,18 @@
 [gd_resource type="Resource" script_class="RunRules" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/run_rules.gd" id="1_rules"]
+[ext_resource type="Script" path="res://scripts/data/terrain_data.gd" id="2_terrain"]
+[ext_resource type="Resource" path="res://data/terrains/graveyard.tres" id="3_graveyard"]
+[ext_resource type="Resource" path="res://data/terrains/forest.tres" id="4_forest"]
+[ext_resource type="Resource" path="res://data/terrains/harbor.tres" id="5_harbor"]
+[ext_resource type="Resource" path="res://data/terrains/hills.tres" id="6_hills"]
+[ext_resource type="Resource" path="res://data/terrains/city.tres" id="7_city"]
 
 [resource]
 script = ExtResource("1_rules")
+grid_rows = 10
+grid_columns = 7
+terrains = Array[ExtResource("2_terrain")]([ExtResource("3_graveyard"), ExtResource("4_forest"), ExtResource("5_harbor"), ExtResource("6_hills"), ExtResource("7_city")])
 room_count = 6
 room_size_tiles = Vector2i(16, 8)
 door_width_tiles = 2

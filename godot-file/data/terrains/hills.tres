@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="TerrainData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/terrain_data.gd" id="1_terrain"]
+[ext_resource type="Script" path="res://scripts/data/obstacle_data.gd" id="2_obstacle"]
+[ext_resource type="Texture2D" path="res://Assets/Tilesets/w_hills_ts.png" id="3_tex"]
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="4_enemy"]
+[ext_resource type="Resource" path="res://data/enemies/zombie.tres" id="5_zombie"]
+[ext_resource type="Resource" path="res://data/enemies/ollie_boss.tres" id="6_boss"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/levelCards.png" id="7_cards"]
+
+[sub_resource type="Resource" id="obs_1"]
+script = ExtResource("2_obstacle")
+texture = ExtResource("3_tex")
+region = Rect2(0, 196, 32, 28)
+weight = 1.0
+
+[sub_resource type="Resource" id="obs_2"]
+script = ExtResource("2_obstacle")
+texture = ExtResource("3_tex")
+region = Rect2(64, 192, 56, 44)
+weight = 0.8
+
+[sub_resource type="Resource" id="obs_3"]
+script = ExtResource("2_obstacle")
+texture = ExtResource("3_tex")
+region = Rect2(128, 196, 48, 40)
+weight = 1.0
+
+[sub_resource type="Resource" id="obs_4"]
+script = ExtResource("2_obstacle")
+texture = ExtResource("3_tex")
+region = Rect2(192, 192, 56, 52)
+weight = 0.6
+
+[sub_resource type="Resource" id="obs_5"]
+script = ExtResource("2_obstacle")
+texture = ExtResource("3_tex")
+region = Rect2(256, 194, 64, 26)
+weight = 0.8
+
+[sub_resource type="Resource" id="obs_6"]
+script = ExtResource("2_obstacle")
+texture = ExtResource("3_tex")
+region = Rect2(336, 196, 36, 32)
+weight = 1.0
+
+[resource]
+script = ExtResource("1_terrain")
+id = &"hills"
+display_name = "Hills"
+card_texture = ExtResource("7_cards")
+card_region = Rect2(10, 10, 280, 380)
+min_row = 1
+card_weight = 1.0
+tileset_texture = ExtResource("3_tex")
+tile_size = 64
+floor_tiles = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0)])
+wall_face_tiles = Array[Vector2i]([Vector2i(4, 0), Vector2i(5, 0), Vector2i(6, 0), Vector2i(7, 0)])
+wall_top_tile = Vector2i(8, 0)
+door_closed_color = Color(0.3, 0.22, 0.14, 1)
+obstacles = Array[ExtResource("2_obstacle")]([SubResource("obs_1"), SubResource("obs_2"), SubResource("obs_3"), SubResource("obs_4"), SubResource("obs_5"), SubResource("obs_6")])
+obstacles_per_room_min = 3
+obstacles_per_room_max = 6
+enemy_roster = Array[ExtResource("4_enemy")]([ExtResource("5_zombie")])
+enemies_per_room_min = 10
+enemies_per_room_max = 16
+boss = ExtResource("6_boss")
