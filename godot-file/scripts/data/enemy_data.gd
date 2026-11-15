@@ -12,6 +12,8 @@ enum Tier { Early, Mid, Late }  # TODO(naming): enum value names
 @export var sheet: SpriteSheetData
 @export var sprite_scale := 1.0
 @export var collision_radius := 10.0
+## Height above the feet where weapons aim and straight shots test hits. 0 = collision_radius.
+@export var hit_center_height := 0.0
 ## Fliers ignore obstacles.
 @export var flies := false
 

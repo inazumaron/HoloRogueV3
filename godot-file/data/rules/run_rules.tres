@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_rules")
 room_count = 6
-room_size_tiles = Vector2i(18, 10)
+room_size_tiles = Vector2i(16, 8)
 door_width_tiles = 2
 min_spawn_distance = 220.0
 obstacle_clearance = 96.0

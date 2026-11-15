@@ -1,6 +1,9 @@
 class_name EndScreen
 extends CanvasLayer
-## Win or lose screen with a restart button.
+## Win or lose screen: retry with the same character, or go back to character select.
+
+signal retry_pressed
+signal character_select_pressed
 
 var title_label: Label
 var detail_label: Label
@@ -32,10 +35,15 @@ func _ready() -> void:
 	detail_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(detail_label)
 
-	var restart := Button.new()
-	restart.text = "Restart"
-	restart.pressed.connect(_onRestart)
-	box.add_child(restart)
+	var retry := Button.new()
+	retry.text = "Retry"
+	retry.pressed.connect(func() -> void: retry_pressed.emit())
+	box.add_child(retry)
+
+	var select := Button.new()
+	select.text = "Character select"
+	select.pressed.connect(func() -> void: character_select_pressed.emit())
+	box.add_child(select)
 
 
 func showResult(title: String, detail: String) -> void:
@@ -43,8 +51,3 @@ func showResult(title: String, detail: String) -> void:
 	detail_label.text = detail
 	visible = true
 	get_tree().paused = true
-
-
-func _onRestart() -> void:
-	get_tree().paused = false
-	get_tree().reload_current_scene()

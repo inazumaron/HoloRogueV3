@@ -1,8 +1,9 @@
 class_name MeleeWeapon
 extends Weapon
 ## Generic melee base: an arc swing toward the cursor that hits every enemy inside it.
-## Brawler, Tank and Nuker are tuning differences in WeaponData.
+## Brawler, Tank and Nuker are tuning differences in MeleeWeaponData.
 
+var melee: MeleeWeaponData
 var visual: Sprite2D
 var swing_side := 1.0
 var swing_tween: Tween
@@ -12,13 +13,14 @@ var slash_angle := 0.0
 
 func setup(wielder_node: Node2D, weapon_data: WeaponData, stat_block: StatBlock) -> void:
 	super.setup(wielder_node, weapon_data, stat_block)
-	position = data.hold_offset
-	if data.texture != null:
+	melee = weapon_data as MeleeWeaponData
+	position = melee.hold_offset
+	if melee.texture != null:
 		visual = Sprite2D.new()
-		visual.texture = data.texture
+		visual.texture = melee.texture
 		visual.centered = false
-		visual.offset = -data.grip_point
-		visual.scale = Vector2.ONE * data.texture_scale
+		visual.offset = -melee.grip_point
+		visual.scale = Vector2.ONE * melee.texture_scale
 		add_child(visual)
 
 
@@ -29,19 +31,19 @@ func _process(delta: float) -> void:
 		queue_redraw()
 	if visual != null and (swing_tween == null or not swing_tween.is_running()):
 		# Resting pose: held behind the swing start, pointing toward the cursor.
-		var rest := getAimAngle() - swing_side * deg_to_rad(data.arc_degrees) * 0.5
+		var rest := getAimAngle() - swing_side * deg_to_rad(melee.arc_degrees) * 0.5
 		visual.rotation = _artRotationFor(rest)
 
 
 func performAttack() -> void:
 	var aim_angle := getAimAngle()
-	var half_arc := deg_to_rad(data.arc_degrees) * 0.5
+	var half_arc := deg_to_rad(melee.arc_degrees) * 0.5
 	var reach := stats.getValue(&"range_max")
 	var damage := stats.getValue(&"damage")
 
 	_playSwing(aim_angle, half_arc)
 	slash_angle = aim_angle
-	slash_time_left = data.swing_duration * 1.5
+	slash_time_left = melee.swing_duration * 1.5
 	queue_redraw()
 
 	var origin := global_position
@@ -54,10 +56,7 @@ func performAttack() -> void:
 			continue
 		if absf(angle_difference(aim_angle, to_enemy.angle())) > half_arc:
 			continue
-		var killed := enemy.takeDamage(damage, to_enemy.normalized() * data.knockback)
-		hit_landed.emit(enemy, damage)
-		if killed:
-			enemy_killed.emit(enemy)
+		dealHit(enemy, damage, to_enemy.normalized() * melee.knockback)
 
 
 func _playSwing(aim_angle: float, half_arc: float) -> void:
@@ -70,21 +69,21 @@ func _playSwing(aim_angle: float, half_arc: float) -> void:
 		swing_tween.kill()
 	visual.rotation = _artRotationFor(from)
 	swing_tween = create_tween()
-	swing_tween.tween_property(visual, "rotation", _artRotationFor(to), data.swing_duration) \
+	swing_tween.tween_property(visual, "rotation", _artRotationFor(to), melee.swing_duration) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 func _artRotationFor(angle: float) -> float:
-	return angle - deg_to_rad(data.art_angle_degrees)
+	return angle - deg_to_rad(melee.art_angle_degrees)
 
 
 func _draw() -> void:
 	if slash_time_left <= 0.0:
 		return
 	var reach := stats.getValue(&"range_max")
-	var half_arc := deg_to_rad(data.arc_degrees) * 0.5
-	var fade := slash_time_left / (data.swing_duration * 1.5)
-	var color := data.slash_color
+	var half_arc := deg_to_rad(melee.arc_degrees) * 0.5
+	var fade := slash_time_left / (melee.swing_duration * 1.5)
+	var color := melee.slash_color
 	color.a *= fade
 	var points := PackedVector2Array([Vector2.ZERO])
 	var steps := 16

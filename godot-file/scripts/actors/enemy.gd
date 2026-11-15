@@ -58,7 +58,8 @@ func getRadius() -> float:
 
 ## Point weapons aim at (the middle of the body, not the feet).
 func getHitCenter() -> Vector2:
-	return global_position + Vector2(0, -data.collision_radius)
+	var height := data.hit_center_height if data.hit_center_height > 0.0 else data.collision_radius
+	return global_position + Vector2(0, -height)
 
 
 ## Returns true if this hit killed the enemy.

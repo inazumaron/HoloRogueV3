@@ -59,5 +59,27 @@ func performAttack() -> void:
 	pass
 
 
+## Every damaging hit from this weapon goes through here, melee swings and projectiles alike, so
+## on-hit effects and on-hit/on-kill signals behave the same for all weapon types.
+## Returns true if the hit killed the target.
+func dealHit(target: Enemy, damage: float, knockback: Vector2, extra_effects: Array[HitEffect] = []) -> bool:
+	if target == null or not target.isAlive():
+		return false
+	var killed := target.takeDamage(damage, knockback)
+	for effect in data.hit_effects:
+		effect.applyHit(target, damage, self)
+	for effect in extra_effects:
+		effect.applyHit(target, damage, self)
+	hit_landed.emit(target, damage)
+	if killed:
+		enemy_killed.emit(target)
+	return killed
+
+
+## Where spawned things (projectiles, placed entities) go: the wielder's room layer.
+func getSpawnParent() -> Node:
+	return wielder.get_parent()
+
+
 func getAimAngle() -> float:
 	return (aim_position - global_position).angle()

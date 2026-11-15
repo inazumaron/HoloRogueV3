@@ -7,6 +7,8 @@ extends Node2D
 @export var terrain: TerrainData
 @export var rules: RunRules
 @export var perk_settings: PerkOfferSettings
+## Path, not a PackedScene, because character select already references this scene.
+@export_file("*.tscn") var character_select_scene := "res://scenes/character_select.tscn"
 
 var rng := RandomNumberGenerator.new()
 var run: RunState
@@ -47,8 +49,26 @@ func _ready() -> void:
 
 	end_screen = EndScreen.new()
 	add_child(end_screen)
+	end_screen.retry_pressed.connect(func() -> void:
+		Game.startRun.call_deferred(get_tree(), load(scene_file_path), character))
+	end_screen.character_select_pressed.connect(func() -> void:
+		get_tree().paused = false
+		get_tree().change_scene_to_file.call_deferred(character_select_scene))
 
 	_enterRoom(map.start_coord, Vector2i.ZERO)
+
+
+## Replaces the current scene with a fresh game using the chosen character.
+static func startRun(tree: SceneTree, game_scene: PackedScene, chosen: CharacterData) -> void:
+	tree.paused = false
+	var game: Game = game_scene.instantiate()
+	game.character = chosen
+	var old := tree.current_scene
+	if old != null:
+		tree.root.remove_child(old)
+		old.queue_free()
+	tree.root.add_child(game)
+	tree.current_scene = game
 
 
 func _enterRoom(coord: Vector2i, entry_side: Vector2i) -> void:
@@ -71,6 +91,9 @@ func _enterRoom(coord: Vector2i, entry_side: Vector2i) -> void:
 	player.position = room.getEntryPosition(entry_side)
 	room.entities.add_child(player)
 	camera.position = room.size_px * 0.5
+	# Magnify so the room fills the window; the window size itself stays the same.
+	var view := get_viewport().get_visible_rect().size
+	camera.zoom = Vector2.ONE * minf(view.x / room.size_px.x, view.y / room.size_px.y)
 
 	room.door_entered.connect(_onDoorEntered)
 	room.enemy_died.connect(_onEnemyDied)
