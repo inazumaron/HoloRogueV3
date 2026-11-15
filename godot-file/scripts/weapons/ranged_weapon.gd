@@ -1,12 +1,16 @@
 class_name RangedWeapon
 extends Weapon
-## Generic ranged base: press starts drawing, holding charges, releasing fires once charged.
-## Releasing too early cancels. While held, a new draw starts as soon as the cooldown ends.
+## Generic ranged base for straight projectiles.
+## Charge mode: press starts drawing, holding charges, releasing fires once charged; releasing
+## too early cancels; while held, a new draw starts as soon as the cooldown ends.
+## Click mode: the base Weapon behavior (click fires, holding keeps firing when ready).
+## Each shot fires projectile_count projectiles spread across a cone.
 
 var ranged: RangedWeaponData
 var visual: Sprite2D
 var charging := false
 var charge := 0.0
+var fire_anim_time := -1.0  # < 0 = not playing
 
 
 func setup(wielder_node: Node2D, weapon_data: WeaponData, stat_block: StatBlock) -> void:
@@ -24,21 +28,33 @@ func setup(wielder_node: Node2D, weapon_data: WeaponData, stat_block: StatBlock)
 		_showFrame(ranged.idle_frame)
 
 
+func isChargeMode() -> bool:
+	return ranged.fire_mode == RangedWeaponData.FireMode.Charge
+
+
 func _process(delta: float) -> void:
 	super._process(delta)
 	if charging:
 		charge += delta
 		if ranged.auto_fire_when_charged and isCharged():
 			_fire()
+	if fire_anim_time >= 0.0:
+		fire_anim_time += delta
 	_updateVisual()
 
 
 func pressAttack(world_position: Vector2) -> void:
+	if not isChargeMode():
+		super.pressAttack(world_position)
+		return
 	aim_position = world_position
 	_startCharge()
 
 
-func holdAttack(world_position: Vector2, _delta: float) -> void:
+func holdAttack(world_position: Vector2, delta: float) -> void:
+	if not isChargeMode():
+		super.holdAttack(world_position, delta)
+		return
 	aim_position = world_position
 	if not charging:
 		_startCharge()
@@ -46,13 +62,18 @@ func holdAttack(world_position: Vector2, _delta: float) -> void:
 
 func releaseAttack(world_position: Vector2) -> void:
 	aim_position = world_position
-	if not charging:
+	if not isChargeMode() or not charging:
 		return
 	if charge >= getChargeTime() * ranged.min_charge_to_fire:
 		_fire()
 	else:
 		charging = false
 		charge = 0.0
+
+
+## Click mode: called by the base Weapon once the cooldown allows a shot.
+func performAttack() -> void:
+	_spawnProjectiles()
 
 
 func getChargeTime() -> float:
@@ -70,20 +91,37 @@ func _startCharge() -> void:
 	charge = 0.0
 
 
+## Charge mode: release (or auto fire) lands here.
 func _fire() -> void:
 	charging = false
 	charge = 0.0
 	cooldown_left = 1.0 / maxf(0.01, stats.getValue(&"attack_rate"))
+	_spawnProjectiles()
+
+
+func _spawnProjectiles() -> void:
+	if not ranged.fire_frames.is_empty():
+		fire_anim_time = 0.0
 	if ranged.projectile == null:
 		return
-	var dir := Vector2.from_angle(getAimAngle())
-	var spawn_point := global_position + dir * ranged.hold_distance
-	# The projectile travels on the ground under the hold point and flies at hold height.
+	var aim := getAimAngle()
+	var count := maxi(1, roundi(stats.getValue(&"projectile_count")))
+	var spread := deg_to_rad(ranged.spread_degrees)
+	var jitter := deg_to_rad(ranged.spread_jitter_degrees)
+	var speed := stats.getValue(&"projectile_speed")
+	var reach := stats.getValue(&"range_max")
+	var damage := stats.getValue(&"damage")
+	var muzzle := global_position + Vector2.from_angle(aim) * (ranged.hold_distance + ranged.muzzle_distance)
+	# Projectiles travel on the ground under the muzzle and fly at hold height.
 	var height := wielder.global_position.y - global_position.y
-	var projectile := Projectile.new()
-	getSpawnParent().add_child(projectile)
-	projectile.launch(ranged.projectile, self, spawn_point + Vector2(0, height), height, dir,
-		stats.getValue(&"projectile_speed"), stats.getValue(&"damage"), stats.getValue(&"range_max"))
+	for i in count:
+		var t := 0.5 if count == 1 else float(i) / (count - 1)
+		var angle := aim + (t - 0.5) * spread + randf_range(-jitter, jitter)
+		var projectile := Projectile.new()
+		getSpawnParent().add_child(projectile)
+		projectile.launch(ranged.projectile, self, muzzle + Vector2(0, height), height, Vector2.from_angle(angle),
+			speed * (1.0 + randf_range(-ranged.speed_variance, ranged.speed_variance)), damage,
+			reach * (1.0 + randf_range(-ranged.range_variance, ranged.range_variance)))
 
 
 func _updateVisual() -> void:
@@ -92,6 +130,17 @@ func _updateVisual() -> void:
 	var angle := getAimAngle()
 	visual.position = Vector2.from_angle(angle) * ranged.hold_distance
 	visual.rotation = angle - deg_to_rad(ranged.art_angle_degrees)
+	var flip := ranged.flip_when_aiming_left and cos(angle) < 0.0
+	visual.flip_v = flip
+	visual.offset = Vector2(-ranged.grip_point.x,
+		-(ranged.frame_size.y - ranged.grip_point.y) if flip else -ranged.grip_point.y)
+
+	if fire_anim_time >= 0.0:
+		var index := int(fire_anim_time * ranged.fire_fps)
+		if index < ranged.fire_frames.size():
+			_showFrame(ranged.fire_frames[index])
+			return
+		fire_anim_time = -1.0
 	if not charging:
 		_showFrame(ranged.idle_frame)
 	elif isCharged():

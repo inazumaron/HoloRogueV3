@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="RangedWeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ranged_weapon_data.gd" id="1_weapon"]
+[ext_resource type="Script" path="res://scripts/weapons/ranged_weapon.gd" id="2_ranged"]
+[ext_resource type="Resource" path="res://data/projectiles/marine_bullet.tres" id="3_bullet"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/c_marine_attack.png" id="4_tex"]
+
+[resource]
+script = ExtResource("1_weapon")
+display_name = "Flintlock (spread shot)"
+weapon_script = ExtResource("2_ranged")
+damage = 6.0
+attack_rate = 1.2
+range_max = 230.0
+hold_offset = Vector2(0, -16)
+projectile = ExtResource("3_bullet")
+fire_mode = 1
+projectile_count = 10
+spread_degrees = 50.0
+spread_jitter_degrees = 4.0
+speed_variance = 0.15
+range_variance = 0.15
+texture = ExtResource("4_tex")
+frame_size = Vector2i(32, 32)
+idle_frame = Vector2i(0, 0)
+fire_frames = Array[Vector2i]([Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0), Vector2i(4, 0), Vector2i(5, 0), Vector2i(0, 1)])
+fire_fps = 18.0
+texture_scale = 1.0
+grip_point = Vector2(7, 18)
+art_angle_degrees = 0.0
+hold_distance = 6.0
+muzzle_distance = 17.0
+flip_when_aiming_left = true
