@@ -22,6 +22,11 @@ extends Resource
 ## Seconds after entering a room before its doors react to the player.
 @export var door_arm_time := 0.2
 
+@export_group("Pushing")
+## Scales every shove. A body moving at speed S into another shoves it at
+## S * min(1, my_weight / (my_weight + their_weight) * push_strength).
+@export var push_strength := 1.2
+
 @export_group("Progression")
 @export var exp_base := 40.0
 @export var exp_growth := 1.2

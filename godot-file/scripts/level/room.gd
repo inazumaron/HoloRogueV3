@@ -18,7 +18,8 @@ var level_number := 1  # map level in the run; drives enemy tier blending
 var entities: Node2D  # y-sorted layer for the player, enemies and obstacles
 var size_px := Vector2.ZERO
 var interior := Rect2()
-var obstacle_rects: Array[Rect2] = []
+var obstacle_rects: Array[Rect2] = []  # solid obstacles only
+var hazard_rects: Array[Rect2] = []  # vines, swamps (walkable)
 var door_barriers: Array[StaticBody2D] = []
 var door_visuals: Array[ColorRect] = []
 var alive_enemies := 0
@@ -224,7 +225,7 @@ func _placeObstacles() -> void:
 		weights.append(obstacle.weight)
 	for i in count:
 		var obstacle: ObstacleData = terrain.obstacles[_pickWeighted(weights)]
-		var size := obstacle.region.size
+		var size := obstacle.region.size * obstacle.display_scale
 		for attempt in 30:
 			var top_left := Vector2(
 				rng.randf_range(interior.position.x + 8.0, interior.end.x - size.x - 8.0),
@@ -237,7 +238,7 @@ func _placeObstacles() -> void:
 
 func _obstacleSpotFree(rect: Rect2) -> bool:
 	var clearance := rules.obstacle_clearance
-	for other in obstacle_rects:
+	for other in obstacle_rects + hazard_rects:
 		if rect.grow(24.0).intersects(other):
 			return false
 	if rect.grow(clearance).has_point(size_px * 0.5):
@@ -249,6 +250,9 @@ func _obstacleSpotFree(rect: Rect2) -> bool:
 
 
 func _addObstacle(obstacle: ObstacleData, rect: Rect2) -> void:
+	if obstacle.kind != ObstacleData.Kind.Solid:
+		_addHazard(obstacle, rect)
+		return
 	obstacle_rects.append(rect)
 	var body := StaticBody2D.new()
 	body.collision_layer = PhysicsLayers.Obstacles
@@ -266,9 +270,49 @@ func _addObstacle(obstacle: ObstacleData, rect: Rect2) -> void:
 	sprite.region_enabled = true
 	sprite.region_rect = obstacle.region
 	sprite.centered = false
-	sprite.offset = Vector2(-rect.size.x * 0.5, -rect.size.y)
+	sprite.scale = rect.size / obstacle.region.size  # art stretched to the placed footprint
+	sprite.offset = Vector2(-obstacle.region.size.x * 0.5, -obstacle.region.size.y)
 	body.add_child(sprite)
 	entities.add_child(body)
+
+
+## Vines and swamps: flat on the ground, no collision, an Area2D that reacts to what enters.
+func _addHazard(hazard: ObstacleData, rect: Rect2) -> void:
+	hazard_rects.append(rect)
+	var area := Area2D.new()
+	area.collision_layer = 0
+	area.collision_mask = PhysicsLayers.Player | PhysicsLayers.Enemies
+	area.position = rect.get_center()
+	area.z_index = -6  # drawn on the floor, under everything standing on it
+	var shape := CollisionShape2D.new()
+	var box := RectangleShape2D.new()
+	box.size = rect.size * hazard.hazard_area_scale
+	shape.shape = box
+	area.add_child(shape)
+	var sprite := Sprite2D.new()
+	sprite.texture = hazard.texture
+	sprite.region_enabled = true
+	sprite.region_rect = hazard.region
+	sprite.scale = rect.size / hazard.region.size  # art stretched to the placed footprint
+	area.add_child(sprite)
+	add_child(area)
+	area.body_entered.connect(_onHazardEntered.bind(hazard, area))
+	area.body_exited.connect(_onHazardExited.bind(area))
+
+
+func _onHazardEntered(body: Node2D, hazard: ObstacleData, area: Area2D) -> void:
+	match hazard.kind:
+		ObstacleData.Kind.Damage:
+			if body == player:
+				player.takeDamage(hazard.contact_damage)
+		ObstacleData.Kind.Slow:
+			if body.has_method(&"enterSlowZone"):
+				body.enterSlowZone(area, hazard.slow_multiplier)
+
+
+func _onHazardExited(body: Node2D, area: Area2D) -> void:
+	if body.has_method(&"exitSlowZone"):
+		body.exitSlowZone(area)
 
 
 func _spawnEnemies() -> void:

@@ -14,6 +14,8 @@ extends Resource
 
 @export_group("Body")
 @export var collision_radius := 12.0
+## How hard this character is to shove and how easily it shoves others (see Pushing).
+@export var weight := 3.0
 @export var hurt_invuln_time := 0.6
 @export var hurt_anim_time := 0.3
 @export var hurt_shake_strength := 3.0

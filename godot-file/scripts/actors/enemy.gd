@@ -18,6 +18,8 @@ var state := State.Chasing
 var state_time := 0.0
 var knock_velocity := Vector2.ZERO
 var sprite: SheetSprite
+var slow_zones: Dictionary = {}  # zone node -> speed multiplier while inside it
+var push_velocity := Vector2.ZERO  # shove received this frame (see Pushing)
 
 
 func setup(enemy_data: EnemyData, player: Player) -> void:
@@ -109,7 +111,7 @@ func _physics_process(delta: float) -> void:
 		State.Dead:
 			return
 	_applyKnockback(delta)
-	move_and_slide()
+	_slide()
 
 
 func _updateChase() -> void:
@@ -157,6 +159,43 @@ func _keepDistance(preferred: float, band: float) -> bool:
 		velocity = Vector2.ZERO
 	sprite.playFacing(&"move" if velocity != Vector2.ZERO else &"idle")
 	return velocity == Vector2.ZERO
+
+
+## Ground that slows movement (swamps). Fliers are not affected.
+func enterSlowZone(zone: Node, multiplier: float) -> void:
+	if not data.flies:
+		slow_zones[zone] = multiplier
+
+
+func exitSlowZone(zone: Node) -> void:
+	slow_zones.erase(zone)
+
+
+func getSlowFactor() -> float:
+	var factor := 1.0
+	for zone in slow_zones:
+		factor = minf(factor, slow_zones[zone])
+	return factor
+
+
+## A shove from the player or another enemy, applied on the next _slide. The strongest shove
+## of the frame wins.
+func receivePush(push: Vector2) -> void:
+	if push.length_squared() > push_velocity.length_squared():
+		push_velocity = push
+
+
+## Every enemy movement goes through here so ground slows and shoves apply to all of them.
+## Enemies that never call it (the portal) cannot be shoved.
+func _slide() -> void:
+	var push := push_velocity
+	push_velocity = Vector2.ZERO
+	velocity = (velocity + push) * getSlowFactor()
+	move_and_slide()
+	if push != Vector2.ZERO:
+		# Pass the shove on to enemies this one was pushed into.
+		var strength := room.rules.push_strength if room != null else 1.0
+		Pushing.pushBumped(self, push * getSlowFactor(), data.weight, strength)
 
 
 func _applyKnockback(delta: float) -> void:

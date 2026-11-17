@@ -19,6 +19,7 @@ door_width_tiles = 2
 min_spawn_distance = 220.0
 obstacle_clearance = 96.0
 door_arm_time = 0.2
+push_strength = 1.2
 exp_base = 40.0
 exp_growth = 1.2
 coins_per_room_min = 3

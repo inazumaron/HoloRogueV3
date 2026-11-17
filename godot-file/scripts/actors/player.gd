@@ -9,6 +9,7 @@ var sprite: SheetSprite
 var weapon: Weapon
 var invuln_left := 0.0
 var hurt_anim_left := 0.0
+var slow_zones: Dictionary = {}  # zone node -> speed multiplier while inside it
 
 
 func setup(run_state: RunState) -> void:
@@ -18,7 +19,8 @@ func setup(run_state: RunState) -> void:
 func _ready() -> void:
 	var character := run.character
 	collision_layer = PhysicsLayers.Player
-	collision_mask = PhysicsLayers.Walls | PhysicsLayers.Obstacles
+	# Enemies block the player too; walking into them shoves them by weight (Pushing).
+	collision_mask = PhysicsLayers.Walls | PhysicsLayers.Obstacles | PhysicsLayers.Enemies
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 
 	var shape := CollisionShape2D.new()
@@ -51,8 +53,10 @@ func _physics_process(delta: float) -> void:
 	sprite.visible = invuln_left <= 0.0 or fmod(invuln_left, 0.12) > 0.05
 
 	var input := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
-	velocity = input * run.stats.getValue(&"move_speed")
+	velocity = input * run.stats.getValue(&"move_speed") * getSlowFactor()
+	var intended := velocity
 	move_and_slide()
+	Pushing.pushBumped(self, intended, run.character.weight, run.rules.push_strength)
 
 	# Moving straight up or down keeps the current facing.
 	if input.x > 0.01:
@@ -90,6 +94,22 @@ func takeDamage(amount: float) -> void:
 		sprite.visible = true
 		sprite.playFacing(&"hurt")
 		died.emit()
+
+
+## Ground that slows movement (swamps). Overlapping zones use the strongest slow.
+func enterSlowZone(zone: Node, multiplier: float) -> void:
+	slow_zones[zone] = multiplier
+
+
+func exitSlowZone(zone: Node) -> void:
+	slow_zones.erase(zone)
+
+
+func getSlowFactor() -> float:
+	var factor := 1.0
+	for zone in slow_zones:
+		factor = minf(factor, slow_zones[zone])
+	return factor
 
 
 func _onEnemyKilled(_enemy: Node2D) -> void:

@@ -91,29 +91,45 @@ texture = ExtResource("3_tex")
 region = Rect2(325, 233, 56, 82)
 weight = 0.4
 
-[sub_resource type="Resource" id="obs_14_thorns"]
+[sub_resource type="Resource" id="obs_14_vines"]
 script = ExtResource("2_obstacle")
 texture = ExtResource("3_tex")
 region = Rect2(385, 193, 62, 62)
 weight = 0.5
+kind = 1
+display_scale = 1.5
+contact_damage = 8.0
+hazard_area_scale = 0.8
 
-[sub_resource type="Resource" id="obs_15_thorns"]
+[sub_resource type="Resource" id="obs_15_vines"]
 script = ExtResource("2_obstacle")
 texture = ExtResource("3_tex")
 region = Rect2(451, 193, 61, 63)
 weight = 0.5
+kind = 1
+display_scale = 1.5
+contact_damage = 8.0
+hazard_area_scale = 0.8
 
-[sub_resource type="Resource" id="obs_16_pit"]
+[sub_resource type="Resource" id="obs_16_swamp"]
 script = ExtResource("2_obstacle")
 texture = ExtResource("3_tex")
 region = Rect2(385, 271, 63, 44)
 weight = 0.5
+kind = 2
+display_scale = 2.5
+slow_multiplier = 0.5
+hazard_area_scale = 0.8
 
-[sub_resource type="Resource" id="obs_17_pit"]
+[sub_resource type="Resource" id="obs_17_swamp"]
 script = ExtResource("2_obstacle")
 texture = ExtResource("3_tex")
 region = Rect2(450, 260, 61, 47)
 weight = 0.5
+kind = 2
+display_scale = 2.5
+slow_multiplier = 0.5
+hazard_area_scale = 0.8
 
 [resource]
 script = ExtResource("1_terrain")
@@ -129,7 +145,7 @@ floor_tiles = Array[Vector2i]([Vector2i(6, 0), Vector2i(7, 0)])
 wall_face_tiles = Array[Vector2i]([Vector2i(2, 0), Vector2i(3, 0), Vector2i(4, 0), Vector2i(5, 0)])
 wall_top_tile = Vector2i(0, 0)
 door_closed_color = Color(0.12, 0.16, 0.14, 1)
-obstacles = Array[ExtResource("2_obstacle")]([SubResource("obs_1_grave"), SubResource("obs_2_grave"), SubResource("obs_3_grave"), SubResource("obs_4_grave"), SubResource("obs_5_grave"), SubResource("obs_6_grave"), SubResource("obs_7_grave"), SubResource("obs_8_grave"), SubResource("obs_9_grave"), SubResource("obs_10_grave"), SubResource("obs_11_statue"), SubResource("obs_12_statue"), SubResource("obs_13_statue"), SubResource("obs_14_thorns"), SubResource("obs_15_thorns"), SubResource("obs_16_pit"), SubResource("obs_17_pit")])
+obstacles = Array[ExtResource("2_obstacle")]([SubResource("obs_1_grave"), SubResource("obs_2_grave"), SubResource("obs_3_grave"), SubResource("obs_4_grave"), SubResource("obs_5_grave"), SubResource("obs_6_grave"), SubResource("obs_7_grave"), SubResource("obs_8_grave"), SubResource("obs_9_grave"), SubResource("obs_10_grave"), SubResource("obs_11_statue"), SubResource("obs_12_statue"), SubResource("obs_13_statue"), SubResource("obs_14_vines"), SubResource("obs_15_vines"), SubResource("obs_16_swamp"), SubResource("obs_17_swamp")])
 obstacles_per_room_min = 3
 obstacles_per_room_max = 6
 enemy_roster = Array[ExtResource("4_enemy")]([ExtResource("5_zombie"), ExtResource("8_shiodren"), ExtResource("9_deadbeat"), ExtResource("10_laser"), ExtResource("11_grafted"), ExtResource("12_portal")])

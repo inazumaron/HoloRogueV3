@@ -81,7 +81,7 @@ func _physics_process(delta: float) -> void:
 			if boss_time >= boss_data.recover_time:
 				_startChase()
 	_applyKnockback(delta)
-	move_and_slide()
+	_slide()
 
 
 func _startChase() -> void:

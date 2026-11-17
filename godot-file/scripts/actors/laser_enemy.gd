@@ -70,7 +70,7 @@ func _physics_process(delta: float) -> void:
 				firing = true
 				fire_left = laser.fire_duration
 			_applyKnockback(delta)
-			move_and_slide()
+			_slide()
 		State.Recovering:
 			state_time += delta
 			velocity = Vector2.ZERO
@@ -86,7 +86,7 @@ func _physics_process(delta: float) -> void:
 			else:
 				sprite.playFacing(&"idle")
 			_applyKnockback(delta)
-			move_and_slide()
+			_slide()
 		_:
 			super._physics_process(delta)
 

@@ -20,6 +20,7 @@ difficulty_rating = 1.0
 sheet = SubResource("sheet")
 sprite_scale = 1.0
 collision_radius = 9.0
+weight = 3.0
 max_hp = 20.0
 move_speed = 55.0
 attack_damage = 8.0

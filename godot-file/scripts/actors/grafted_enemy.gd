@@ -26,14 +26,14 @@ func _physics_process(delta: float) -> void:
 		if state_time >= data.attack_windup:
 			_beginLunge()
 		_applyKnockback(delta)
-		move_and_slide()
+		_slide()
 		return
 	if state == State.Recovering:
 		state_time += delta
 		if lunge_left > 0.0:
 			velocity = lunge_dir * grafted.lunge_speed
 			var before := global_position
-			move_and_slide()
+			_slide()
 			var moved := global_position.distance_to(before)
 			lunge_left -= maxf(moved, 0.0)
 			_checkLungeHit()
@@ -46,7 +46,7 @@ func _physics_process(delta: float) -> void:
 		if state_time >= data.attack_cooldown:
 			_enterState(State.Chasing)
 		_applyKnockback(delta)
-		move_and_slide()
+		_slide()
 		return
 	super._physics_process(delta)
 

@@ -39,6 +39,7 @@ difficulty_rating = 2.0
 sheet = SubResource("sheet")
 sprite_scale = 0.7
 collision_radius = 8.0
+weight = 2.0
 hit_center_height = 15.0
 spawn_weight = 0.35
 max_per_room = 2

@@ -16,6 +16,8 @@ enum Tier { Early, Mid, Late }  # TODO(naming): enum value names
 @export var hit_center_height := 0.0
 ## Fliers ignore obstacles.
 @export var flies := false
+## How hard this enemy is to shove and how easily it passes a shove on (see Pushing).
+@export var weight := 3.0
 
 @export_group("Room spawning")
 ## How often this enemy is picked compared to others of the same tier.
