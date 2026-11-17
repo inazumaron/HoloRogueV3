@@ -1,0 +1,118 @@
+[gd_resource type="Resource" script_class="GraftedData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/grafted_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/actors/grafted_enemy.gd" id="2_behavior"]
+[ext_resource type="Script" path="res://scripts/data/sprite_sheet_data.gd" id="3_sheet"]
+[ext_resource type="Script" path="res://scripts/data/sheet_layout.gd" id="4_layout"]
+[ext_resource type="Script" path="res://scripts/data/sheet_animation.gd" id="5_anim"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/e_g_zombieGrafted_sprite.png" id="6_tex"]
+[ext_resource type="Resource" path="res://data/enemies/zombie.tres" id="7_zombie"]
+
+[sub_resource type="Resource" id="move_down"]
+script = ExtResource("5_anim")
+anim_name = &"move_down"
+row = 0
+first_frame = 0
+frame_count = 3
+fps = 5.0
+
+[sub_resource type="Resource" id="move_up"]
+script = ExtResource("5_anim")
+anim_name = &"move_up"
+row = 0
+first_frame = 3
+frame_count = 3
+fps = 5.0
+
+[sub_resource type="Resource" id="idle_down"]
+script = ExtResource("5_anim")
+anim_name = &"idle_down"
+row = 1
+first_frame = 0
+frame_count = 2
+fps = 3.0
+
+[sub_resource type="Resource" id="idle_up"]
+script = ExtResource("5_anim")
+anim_name = &"idle_up"
+row = 1
+first_frame = 2
+frame_count = 2
+fps = 3.0
+
+[sub_resource type="Resource" id="attack_down"]
+script = ExtResource("5_anim")
+anim_name = &"attack_down"
+row = 2
+first_frame = 0
+frame_count = 4
+fps = 9.0
+loop = false
+
+[sub_resource type="Resource" id="attack_up"]
+script = ExtResource("5_anim")
+anim_name = &"attack_up"
+row = 3
+first_frame = 0
+frame_count = 4
+fps = 9.0
+loop = false
+
+[sub_resource type="Resource" id="hurt"]
+script = ExtResource("5_anim")
+anim_name = &"hurt"
+row = 3
+first_frame = 4
+frame_count = 2
+fps = 12.0
+loop = false
+
+[sub_resource type="Resource" id="death"]
+script = ExtResource("5_anim")
+anim_name = &"death"
+row = 4
+first_frame = 0
+frame_count = 6
+fps = 7.0
+loop = false
+
+[sub_resource type="Resource" id="layout"]
+script = ExtResource("4_layout")
+frame_size = Vector2i(64, 64)
+animations = Array[ExtResource("5_anim")]([SubResource("move_down"), SubResource("move_up"), SubResource("idle_down"), SubResource("idle_up"), SubResource("attack_down"), SubResource("attack_up"), SubResource("hurt"), SubResource("death")])
+draw_offset = Vector2(0, -28)
+
+[sub_resource type="Resource" id="sheet"]
+script = ExtResource("3_sheet")
+texture = ExtResource("6_tex")
+layout = SubResource("layout")
+
+[resource]
+script = ExtResource("1_data")
+display_name = "Grafted zombie"
+behavior_script = ExtResource("2_behavior")
+tier = 1
+difficulty_rating = 4.0
+sheet = SubResource("sheet")
+sprite_scale = 1.4
+collision_radius = 22.0
+hit_center_height = 38.0
+spawn_weight = 0.5
+max_per_room = 2
+max_hp = 120.0
+move_speed = 40.0
+attack_damage = 22.0
+attack_range = 0.0
+attack_windup = 0.6
+attack_cooldown = 1.0
+exp_value = 5.0
+hurt_stun_time = 0.0
+knockback_resist = 0.8
+lunge_range = 160.0
+lunge_speed = 520.0
+lunge_distance = 220.0
+show_telegraph = true
+telegraph_radius = 40.0
+spawn_on_death = ExtResource("7_zombie")
+spawn_on_death_count = 4
+spawn_spread = 40.0

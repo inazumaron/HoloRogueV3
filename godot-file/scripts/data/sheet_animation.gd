@@ -8,5 +8,8 @@ extends Resource
 ## 0 = first column.
 @export var first_frame := 0
 @export var frame_count := 1
+## Explicit (column, row) cells, for animations that span several rows. When set, it replaces
+## row / first_frame / frame_count.
+@export var frame_list: Array[Vector2i] = []
 @export var fps := 8.0
 @export var loop := true

@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="ShiodrenData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/shiodren_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/actors/shiodren_enemy.gd" id="2_behavior"]
+[ext_resource type="Script" path="res://scripts/data/sprite_sheet_data.gd" id="3_sheet"]
+[ext_resource type="Script" path="res://scripts/data/sheet_layout.gd" id="4_layout"]
+[ext_resource type="Script" path="res://scripts/data/sheet_animation.gd" id="5_anim"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/e_g_shiodren.png" id="6_tex"]
+[ext_resource type="Resource" path="res://data/projectiles/shiodren_orb.tres" id="7_orb"]
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="8_enemy"]
+[ext_resource type="Resource" path="res://data/enemies/zombie.tres" id="9_zombie"]
+[ext_resource type="Resource" path="res://data/enemies/deadbeat.tres" id="10_deadbeat"]
+
+[sub_resource type="Resource" id="idle"]
+script = ExtResource("5_anim")
+anim_name = &"idle"
+row = 0
+first_frame = 0
+frame_count = 1
+fps = 4.0
+
+[sub_resource type="Resource" id="layout"]
+script = ExtResource("4_layout")
+frame_size = Vector2i(64, 64)
+animations = Array[ExtResource("5_anim")]([SubResource("idle")])
+draw_offset = Vector2(0, -26)
+
+[sub_resource type="Resource" id="sheet"]
+script = ExtResource("3_sheet")
+texture = ExtResource("6_tex")
+layout = SubResource("layout")
+
+[resource]
+script = ExtResource("1_data")
+display_name = "Shio-idren"
+behavior_script = ExtResource("2_behavior")
+tier = 0
+difficulty_rating = 2.0
+sheet = SubResource("sheet")
+sprite_scale = 0.7
+collision_radius = 8.0
+hit_center_height = 15.0
+spawn_weight = 0.35
+max_per_room = 2
+max_hp = 30.0
+move_speed = 50.0
+attack_damage = 0.0
+attack_range = 0.0
+attack_windup = 1.0
+attack_cooldown = 3.0
+exp_value = 2.0
+hurt_stun_time = 0.1
+knockback_resist = 0.2
+preferred_distance = 200.0
+distance_band = 40.0
+projectile = ExtResource("7_orb")
+projectile_speed = 220.0
+projectile_damage = 10.0
+projectile_range = 420.0
+projectile_height = 20.0
+summon_chance = 0.35
+summon_options = Array[ExtResource("8_enemy")]([ExtResource("9_zombie"), ExtResource("10_deadbeat")])
+summon_count = 2
+max_summons_alive = 4
+summon_min_distance = 40.0
+summon_max_distance = 90.0
+circle_texture = ExtResource("6_tex")
+circle_frames = Array[Rect2]([Rect2(0, 128, 64, 64), Rect2(64, 128, 64, 64), Rect2(128, 128, 64, 64)])
+circle_fps = 8.0
+circle_scale = 1.2

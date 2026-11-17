@@ -24,3 +24,5 @@ exp_growth = 1.2
 coins_per_room_min = 3
 coins_per_room_max = 6
 tier_weights_by_level = Array[Vector3]([Vector3(1, 0, 0), Vector3(1, 0, 0), Vector3(1, 0, 0), Vector3(0.8, 0.2, 0), Vector3(0.5, 0.5, 0), Vector3(0.2, 0.8, 0), Vector3(0.1, 0.7, 0.2), Vector3(0.05, 0.5, 0.45), Vector3(0, 0.3, 0.7), Vector3(0, 0.2, 0.8)])
+playtest_all_tiers = false
+playtest_tier_weights = Vector3(0.5, 0.35, 0.15)

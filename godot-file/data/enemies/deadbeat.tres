@@ -1,0 +1,78 @@
+[gd_resource type="Resource" script_class="DeadbeatData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/deadbeat_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/actors/deadbeat_enemy.gd" id="2_behavior"]
+[ext_resource type="Script" path="res://scripts/data/sprite_sheet_data.gd" id="3_sheet"]
+[ext_resource type="Script" path="res://scripts/data/sheet_layout.gd" id="4_layout"]
+[ext_resource type="Script" path="res://scripts/data/sheet_animation.gd" id="5_anim"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/e_g_deadbeat_sprite.png" id="6_tex"]
+
+[sub_resource type="Resource" id="idle"]
+script = ExtResource("5_anim")
+anim_name = &"idle"
+row = 0
+first_frame = 0
+frame_count = 3
+fps = 8.0
+
+[sub_resource type="Resource" id="hurt"]
+script = ExtResource("5_anim")
+anim_name = &"hurt"
+row = 0
+first_frame = 4
+frame_count = 2
+fps = 14.0
+loop = false
+
+[sub_resource type="Resource" id="attack"]
+script = ExtResource("5_anim")
+anim_name = &"attack"
+frame_list = Array[Vector2i]([Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1), Vector2i(3, 1), Vector2i(4, 1), Vector2i(0, 2), Vector2i(1, 2), Vector2i(2, 2), Vector2i(3, 2), Vector2i(4, 2), Vector2i(5, 2)])
+fps = 14.0
+loop = false
+
+[sub_resource type="Resource" id="spawn"]
+script = ExtResource("5_anim")
+anim_name = &"spawn"
+row = 3
+first_frame = 0
+frame_count = 6
+fps = 10.0
+loop = false
+
+[sub_resource type="Resource" id="layout"]
+script = ExtResource("4_layout")
+frame_size = Vector2i(64, 64)
+animations = Array[ExtResource("5_anim")]([SubResource("idle"), SubResource("hurt"), SubResource("attack"), SubResource("spawn")])
+draw_offset = Vector2(0, -26)
+
+[sub_resource type="Resource" id="sheet"]
+script = ExtResource("3_sheet")
+texture = ExtResource("6_tex")
+layout = SubResource("layout")
+
+[resource]
+script = ExtResource("1_data")
+display_name = "Deadbeat"
+behavior_script = ExtResource("2_behavior")
+tier = 0
+difficulty_rating = 1.0
+sheet = SubResource("sheet")
+sprite_scale = 1.0
+collision_radius = 8.0
+hit_center_height = 22.0
+flies = true
+spawn_weight = 1.0
+max_per_room = 0
+max_hp = 12.0
+move_speed = 115.0
+attack_damage = 10.0
+attack_range = 18.0
+attack_windup = 0.5
+attack_cooldown = 1.0
+exp_value = 1.0
+hurt_stun_time = 0.12
+knockback_resist = 0.0
+burst_radius = 34.0
+show_telegraph = true
+self_damage = 0.0

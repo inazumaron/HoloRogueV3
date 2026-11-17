@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="PortalData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/portal_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/actors/portal_enemy.gd" id="2_behavior"]
+[ext_resource type="Script" path="res://scripts/data/sprite_sheet_data.gd" id="3_sheet"]
+[ext_resource type="Script" path="res://scripts/data/sheet_layout.gd" id="4_layout"]
+[ext_resource type="Script" path="res://scripts/data/sheet_animation.gd" id="5_anim"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/e_gy_deadbeat_portal.png" id="6_tex"]
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="7_enemy"]
+[ext_resource type="Resource" path="res://data/enemies/deadbeat.tres" id="8_deadbeat"]
+[ext_resource type="Resource" path="res://data/enemies/deadbeat_laser.tres" id="9_laser"]
+
+[sub_resource type="Resource" id="idle"]
+script = ExtResource("5_anim")
+anim_name = &"idle"
+row = 0
+first_frame = 0
+frame_count = 6
+fps = 6.0
+
+[sub_resource type="Resource" id="summon"]
+script = ExtResource("5_anim")
+anim_name = &"summon"
+row = 1
+first_frame = 0
+frame_count = 6
+fps = 8.0
+loop = false
+
+[sub_resource type="Resource" id="hurt"]
+script = ExtResource("5_anim")
+anim_name = &"hurt"
+row = 2
+first_frame = 0
+frame_count = 2
+fps = 10.0
+loop = false
+
+[sub_resource type="Resource" id="layout"]
+script = ExtResource("4_layout")
+frame_size = Vector2i(64, 64)
+animations = Array[ExtResource("5_anim")]([SubResource("idle"), SubResource("summon"), SubResource("hurt")])
+draw_offset = Vector2(0, -28)
+
+[sub_resource type="Resource" id="sheet"]
+script = ExtResource("3_sheet")
+texture = ExtResource("6_tex")
+layout = SubResource("layout")
+
+[resource]
+script = ExtResource("1_data")
+display_name = "Deadbeat portal"
+behavior_script = ExtResource("2_behavior")
+tier = 2
+difficulty_rating = 6.0
+sheet = SubResource("sheet")
+sprite_scale = 2.0
+collision_radius = 40.0
+hit_center_height = 60.0
+spawn_weight = 0.4
+max_per_room = 1
+max_hp = 150.0
+move_speed = 0.0
+attack_damage = 0.0
+attack_range = 0.0
+attack_windup = 0.0
+attack_cooldown = 0.0
+exp_value = 8.0
+hurt_stun_time = 0.0
+knockback_resist = 1.0
+spawn_options = Array[ExtResource("7_enemy")]([ExtResource("8_deadbeat"), ExtResource("9_laser")])
+spawn_interval = 4.0
+first_spawn_delay = 1.5
+max_alive = 4
+spawn_min_distance = 60.0
+spawn_max_distance = 110.0

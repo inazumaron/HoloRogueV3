@@ -17,6 +17,12 @@ enum Tier { Early, Mid, Late }  # TODO(naming): enum value names
 ## Fliers ignore obstacles.
 @export var flies := false
 
+@export_group("Room spawning")
+## How often this enemy is picked compared to others of the same tier.
+@export var spawn_weight := 1.0
+## Most of this enemy a room starts with. 0 = no limit.
+@export var max_per_room := 0
+
 @export_group("Stats")
 @export var max_hp := 20.0
 @export var move_speed := 60.0

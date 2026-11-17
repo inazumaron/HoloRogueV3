@@ -24,9 +24,13 @@ func _buildSpriteFrames() -> SpriteFrames:
 		frames.add_animation(anim.anim_name)
 		frames.set_animation_speed(anim.anim_name, anim.fps)
 		frames.set_animation_loop(anim.anim_name, anim.loop)
-		for i in anim.frame_count:
+		var cells: Array[Vector2i] = anim.frame_list.duplicate()
+		if cells.is_empty():
+			for i in anim.frame_count:
+				cells.append(Vector2i(anim.first_frame + i, anim.row))
+		for cell in cells:
 			var atlas := AtlasTexture.new()
 			atlas.atlas = texture
-			atlas.region = Rect2(Vector2((anim.first_frame + i) * size.x, anim.row * size.y), Vector2(size))
+			atlas.region = Rect2(Vector2(cell * size), Vector2(size))
 			frames.add_frame(anim.anim_name, atlas)
 	return frames

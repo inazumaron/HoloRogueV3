@@ -33,7 +33,15 @@ extends Resource
 @export var tier_weights_by_level: Array[Vector3] = []
 
 
+## PLAYTEST: when on, every level uses playtest_tier_weights so mid and late enemies appear from
+## level 1. Turn off to go back to tier_weights_by_level.
+@export var playtest_all_tiers := false
+@export var playtest_tier_weights := Vector3(0.5, 0.35, 0.15)
+
+
 func getTierWeights(level_number: int) -> Vector3:
+	if playtest_all_tiers:
+		return playtest_tier_weights
 	if tier_weights_by_level.is_empty():
 		return Vector3(1, 0, 0)
 	return tier_weights_by_level[clampi(level_number - 1, 0, tier_weights_by_level.size() - 1)]

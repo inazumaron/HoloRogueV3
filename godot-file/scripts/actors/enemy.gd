@@ -1,8 +1,10 @@
 class_name Enemy
 extends CharacterBody2D
 ## Basic enemy: optional spawn-in, chase, wind up a melee hit, recover.
-## Behavior variants extend this and override _physics_process or the state handlers.
+## Behavior variants extend this and override the hooks (_startAttack, _performAttack, _onDeath)
+## or _physics_process.
 
+## Emitted once the enemy is finished: after any death animation and death spawns.
 signal died(enemy: Enemy)
 signal hp_changed(current: float, maximum: float)
 
@@ -10,6 +12,7 @@ enum State { Spawning, Chasing, WindingUp, Recovering, Hurt, Dead }  # TODO(nami
 
 var data: EnemyData
 var target: Player
+var room: Room  # set by the room that spawned it; used to summon more enemies
 var hp := 0.0
 var state := State.Chasing
 var state_time := 0.0
@@ -91,12 +94,12 @@ func _physics_process(delta: float) -> void:
 		State.WindingUp:
 			velocity = Vector2.ZERO
 			if state_time >= data.attack_windup:
-				if _distanceToTarget() <= data.attack_range + data.collision_radius:
-					target.takeDamage(data.attack_damage)
+				_performAttack()
 				_enterState(State.Recovering)
 		State.Recovering:
 			velocity = Vector2.ZERO
-			sprite.playFacing(&"idle")
+			if not sprite.isPlayingAnim(&"attack"):  # let a one-shot attack animation finish
+				sprite.playFacing(&"idle")
 			if state_time >= data.attack_cooldown:
 				_enterState(State.Chasing)
 		State.Hurt:
@@ -118,13 +121,42 @@ func _updateChase() -> void:
 	if to_target.length() <= data.attack_range + data.collision_radius:
 		velocity = Vector2.ZERO
 		_enterState(State.WindingUp)
-		sprite.playFacing(&"attack")
+		_startAttack()
 		return
 	var dir := to_target.normalized()
 	velocity = dir * data.move_speed
 	if absf(dir.x) > 0.05:
 		sprite.facing_right = dir.x > 0.0
 	sprite.playFacing(&"move")
+
+
+## Wind-up begins. Default: play the attack animation.
+func _startAttack() -> void:
+	sprite.playFacing(&"attack")
+
+
+## Wind-up done. Default: a melee hit if the player is still in reach.
+func _performAttack() -> void:
+	if _distanceToTarget() <= data.attack_range + data.collision_radius:
+		target.takeDamage(data.attack_damage)
+
+
+## Movement for ranged enemies: close in when too far, back off when too close, else hold.
+## Returns true while holding position (in range).
+func _keepDistance(preferred: float, band: float) -> bool:
+	var to_target := target.global_position - global_position
+	var distance := to_target.length()
+	var dir := to_target / distance if distance > 0.001 else Vector2.RIGHT
+	if absf(dir.x) > 0.05:
+		sprite.facing_right = dir.x > 0.0
+	if distance > preferred + band:
+		velocity = dir * data.move_speed
+	elif distance < preferred - band:
+		velocity = -dir * data.move_speed
+	else:
+		velocity = Vector2.ZERO
+	sprite.playFacing(&"move" if velocity != Vector2.ZERO else &"idle")
+	return velocity == Vector2.ZERO
 
 
 func _applyKnockback(delta: float) -> void:
@@ -157,6 +189,12 @@ func _die() -> void:
 	collision_layer = 0
 	collision_mask = 0
 	velocity = Vector2.ZERO
+	_onDeath()
+
+
+## Death sequence. Must emit `died` when finished (the room counts the enemy as gone then).
+## Default: emit at once, then fade out.
+func _onDeath() -> void:
 	died.emit(self)
 	if sprite.hasAnim(&"spawn"):
 		# Sink back into the ground.

@@ -38,17 +38,29 @@ func hasAnim(anim_name: StringName) -> bool:
 
 
 ## Plays a directional version if the sheet has one, otherwise flips the base animation.
-func playFacing(anim_name: StringName) -> void:
+## Sheets missing the animation fall back to "idle" (several enemy sheets are partial).
+## restart_finished: replay a one-shot animation that already ended. Pass false to hold its
+## last frame instead (for example a charge-up held while firing).
+func playFacing(anim_name: StringName, restart_finished: bool = true) -> void:
 	var directional := StringName(anim_name + ("_right" if facing_right else "_left"))
 	if sprite_frames.has_animation(directional):
 		flip_h = false
-		if animation != directional or not is_playing():
+		if animation != directional or (restart_finished and not is_playing()):
 			play(directional)
 		return
 	if sprite_frames.has_animation(anim_name):
 		flip_h = facing_right == sheet.faces_left
-		if animation != anim_name or not is_playing():
+		if animation != anim_name or (restart_finished and not is_playing()):
 			play(anim_name)
+		return
+	if anim_name != &"idle":
+		playFacing(&"idle", restart_finished)
+
+
+## True while `anim_name` is the current animation and has not reached its end.
+func isPlayingAnim(anim_name: StringName) -> bool:
+	return is_playing() and (animation == anim_name or animation == StringName(anim_name + "_right") \
+		or animation == StringName(anim_name + "_left"))
 
 
 func getAnimDuration(anim_name: StringName) -> float:

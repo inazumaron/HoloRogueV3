@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="LaserEnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/laser_enemy_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/actors/laser_enemy.gd" id="2_behavior"]
+[ext_resource type="Script" path="res://scripts/data/sprite_sheet_data.gd" id="3_sheet"]
+[ext_resource type="Script" path="res://scripts/data/sheet_layout.gd" id="4_layout"]
+[ext_resource type="Script" path="res://scripts/data/sheet_animation.gd" id="5_anim"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/e_g_deadbeat_2_sprite.png" id="6_tex"]
+
+[sub_resource type="Resource" id="idle"]
+script = ExtResource("5_anim")
+anim_name = &"idle"
+row = 0
+first_frame = 0
+frame_count = 3
+fps = 8.0
+
+[sub_resource type="Resource" id="attack"]
+script = ExtResource("5_anim")
+anim_name = &"attack"
+row = 1
+first_frame = 0
+frame_count = 6
+fps = 6.0
+loop = false
+
+[sub_resource type="Resource" id="spawn"]
+script = ExtResource("5_anim")
+anim_name = &"spawn"
+row = 2
+first_frame = 0
+frame_count = 6
+fps = 10.0
+loop = false
+
+[sub_resource type="Resource" id="layout"]
+script = ExtResource("4_layout")
+frame_size = Vector2i(64, 64)
+animations = Array[ExtResource("5_anim")]([SubResource("idle"), SubResource("attack"), SubResource("spawn")])
+draw_offset = Vector2(0, -26)
+
+[sub_resource type="Resource" id="sheet"]
+script = ExtResource("3_sheet")
+texture = ExtResource("6_tex")
+layout = SubResource("layout")
+
+[resource]
+script = ExtResource("1_data")
+display_name = "Deadbeat (laser)"
+behavior_script = ExtResource("2_behavior")
+tier = 1
+difficulty_rating = 2.0
+sheet = SubResource("sheet")
+sprite_scale = 1.0
+collision_radius = 10.0
+hit_center_height = 22.0
+spawn_weight = 1.0
+max_per_room = 3
+max_hp = 22.0
+move_speed = 60.0
+attack_damage = 0.0
+attack_range = 0.0
+attack_windup = 1.0
+attack_cooldown = 2.0
+exp_value = 2.0
+hurt_stun_time = 0.1
+knockback_resist = 0.3
+preferred_distance = 240.0
+distance_band = 50.0
+max_fire_distance = 420.0
+aim_lock_fraction = 0.75
+fire_duration = 1.5
+beam_damage = 12.0
+beam_width = 10.0
+beam_max_length = 700.0
+beam_stopped_by_obstacles = true
+beam_height = 22.0
+beam_color = Color(0.25, 0.25, 0.27, 0.95)
+aim_line_color = Color(0.95, 0.15, 0.15, 0.8)
+aim_line_width = 2.0
+charge_effect_texture = ExtResource("6_tex")
+charge_effect_frames = Array[Rect2]([Rect2(0, 192, 64, 64), Rect2(64, 192, 64, 64), Rect2(128, 192, 64, 64), Rect2(192, 192, 64, 64)])
+charge_effect_fps = 12.0
+charge_effect_scale = 1.0

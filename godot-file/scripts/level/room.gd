@@ -273,12 +273,14 @@ func _addObstacle(obstacle: ObstacleData, rect: Rect2) -> void:
 
 func _spawnEnemies() -> void:
 	var count := rng.randi_range(terrain.enemies_per_room_min, terrain.enemies_per_room_max)
+	var placed := {}  # EnemyData -> how many this room started with
 	for i in count:
-		var enemy_data := _pickEnemy()
+		var enemy_data := _pickEnemy(placed)
 		if enemy_data == null:
 			return
-		var spot := _findSpawnSpot(enemy_data.collision_radius)
-		_addEnemy(enemy_data, spot)
+		placed[enemy_data] = placed.get(enemy_data, 0) + 1
+		var spot := _findSpawnSpot(enemy_data.collision_radius, enemy_data.hit_center_height * 2.0)
+		spawnEnemy(enemy_data, spot)
 
 
 func _spawnBoss() -> void:
@@ -286,43 +288,76 @@ func _spawnBoss() -> void:
 		return
 	var spot := size_px * 0.5
 	if player.global_position.distance_to(spot) < rules.min_spawn_distance:
-		spot = _findSpawnSpot(terrain.boss.collision_radius)
-	var boss := _addEnemy(terrain.boss, spot)
+		spot = _findSpawnSpot(terrain.boss.collision_radius, terrain.boss.hit_center_height * 2.0)
+	var boss := spawnEnemy(terrain.boss, spot)
 	if boss is BossOllie:
 		(boss as BossOllie).room_bounds = interior.grow(-32.0)
 
 
-func _addEnemy(enemy_data: EnemyData, spot: Vector2) -> Enemy:
+## Adds an enemy to this room. It counts toward clearing the room, so summoned and death-spawned
+## enemies keep the doors locked until they die too.
+func spawnEnemy(enemy_data: EnemyData, spot: Vector2) -> Enemy:
 	var enemy: Enemy = enemy_data.behavior_script.new()
 	enemy.setup(enemy_data, player)
+	enemy.room = self
 	enemy.position = spot
 	enemy.died.connect(_onEnemyDied)
 	entities.add_child(enemy)
 	alive_enemies += 1
+	if locked == false and not info.cleared:
+		_setLocked(true)
 	return enemy
 
 
-## Tier is picked by the level's blend weights, then an enemy from that tier.
-func _pickEnemy() -> EnemyData:
+## A free spot between min_distance and max_distance from `center`, inside the room and off obstacles.
+func findSpotNear(center: Vector2, min_distance: float, max_distance: float, radius: float) -> Vector2:
+	var area := interior.grow(-radius - 4.0)
+	var fallback := center.clamp(area.position, area.end)
+	for attempt in 30:
+		var spot := center + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(min_distance, max_distance)
+		if not area.has_point(spot):
+			continue
+		var blocked := false
+		for rect in obstacle_rects:
+			if rect.grow(radius + 2.0).has_point(spot):
+				blocked = true
+				break
+		if not blocked:
+			return spot
+	return fallback
+
+
+## Tier is picked by the level's blend weights, then an enemy from that tier by spawn_weight.
+## Enemies that already hit their max_per_room in `placed` are skipped.
+func _pickEnemy(placed: Dictionary = {}) -> EnemyData:
 	if terrain.enemy_roster.is_empty():
 		return null
 	var tier_weights := rules.getTierWeights(level_number)
 	var by_tier: Array = [[], [], []]
 	for enemy_data in terrain.enemy_roster:
+		if enemy_data.max_per_room > 0 and placed.get(enemy_data, 0) >= enemy_data.max_per_room:
+			continue
 		by_tier[enemy_data.tier].append(enemy_data)
 	var weights: Array[float] = []
 	for t in 3:
 		var w: float = [tier_weights.x, tier_weights.y, tier_weights.z][t]
 		weights.append(w if not by_tier[t].is_empty() else 0.0)
-	var tier := _pickWeighted(weights)
-	var options: Array = by_tier[tier]
+	var options: Array = by_tier[_pickWeighted(weights)]
 	if options.is_empty():
-		return terrain.enemy_roster[rng.randi_range(0, terrain.enemy_roster.size() - 1)]
-	return options[rng.randi_range(0, options.size() - 1)]
+		return null
+	var option_weights: Array[float] = []
+	for enemy_data in options:
+		option_weights.append(enemy_data.spawn_weight)
+	return options[_pickWeighted(option_weights)]
 
 
-func _findSpawnSpot(radius: float) -> Vector2:
+## body_height: how far the enemy's art reaches above its feet; keeps tall enemies from
+## spawning with their top half inside the top wall.
+func _findSpawnSpot(radius: float, body_height: float = 0.0) -> Vector2:
 	var area := interior.grow(-radius - 4.0)
+	var extra_top := maxf(0.0, body_height - (radius + 4.0))
+	area.position.y += extra_top
+	area.size.y = maxf(1.0, area.size.y - extra_top)
 	var best := area.get_center()
 	for attempt in 40:
 		var spot := Vector2(rng.randf_range(area.position.x, area.end.x), rng.randf_range(area.position.y, area.end.y))
